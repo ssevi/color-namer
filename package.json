@@ -1,0 +1,29 @@
+{
+  "name": "color-namer",
+  "version": "1.0.0",
+  "description": "Give any HEX, RGB, or HSL color a human name — with family, shade, mood, and closest CSS color",
+  "main": "./dist/color-namer.umd.js",
+  "module": "./dist/color-namer.es.js",
+  "exports": {
+    ".": {
+      "import": "./dist/color-namer.es.js",
+      "require": "./dist/color-namer.umd.js"
+    }
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": ["color", "colour", "namer", "hex", "rgb", "hsl", "palette", "design"],
+  "author": "Arya M S <ssevikamanas@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ssevi/color-namer"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

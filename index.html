@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>color-namer Demo</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; background: #f5f5f5; }
+    h1 { color: #1a1a1a; }
+    .input-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+    input[type="color"] { width: 60px; height: 42px; border: none; border-radius: 8px; cursor: pointer; padding: 2px; }
+    input[type="text"] { flex: 1; padding: 10px 14px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; min-width: 180px; }
+    button { padding: 10px 20px; background: #1a1a1a; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; }
+    .result-card { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    .color-swatch { height: 140px; transition: background 0.3s; }
+    .result-body { padding: 20px; }
+    .color-name { font-size: 26px; font-weight: 700; margin: 0 0 4px; }
+    .color-family { font-size: 14px; color: #888; margin-bottom: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .tag { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .tag-shade { background: #f0f0f0; color: #555; }
+    .tag-mood  { background: #e8f4fd; color: #2980b9; }
+    .tag-css   { background: #f0fff0; color: #27ae60; }
+    .values { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .val-box { background: #f8f8f8; border-radius: 8px; padding: 10px; text-align: center; }
+    .val-box .val { font-size: 13px; font-weight: 700; font-family: monospace; }
+    .val-box .key { font-size: 10px; color: #aaa; margin-top: 2px; }
+    .closest { margin-top: 14px; display: flex; gap: 10px; }
+    .closest-swatch { flex: 1; border-radius: 8px; padding: 10px; font-size: 11px; color: rgba(0,0,0,0.6); }
+  </style>
+</head>
+<body>
+  <h1>🎨 color-namer Demo</h1>
+  <div class="input-row">
+    <input type="color" id="picker" value="#FF5733" oninput="syncText(this.value)">
+    <input type="text" id="colorInput" value="#FF5733" placeholder="#hex, rgb(), hsl()">
+    <button onclick="nameColor()">Name It</button>
+  </div>
+  <div class="result-card" id="result"></div>
+
+  <script type="module">
+    import { ColorNamer } from './src/index.js';
+    const namer = new ColorNamer();
+    window.namer = namer;
+
+    window.syncText = (val) => {
+      document.getElementById('colorInput').value = val;
+      nameColor();
+    };
+
+    window.nameColor = () => {
+      const input = document.getElementById('colorInput').value.trim();
+      try {
+        const r = namer.name(input);
+        document.getElementById('picker').value = r.hex;
+        document.getElementById('result').innerHTML = `
+          <div class="color-swatch" style="background:${r.hex}"></div>
+          <div class="result-body">
+            <div class="color-name">${r.name}</div>
+            <div class="color-family">${r.family} family</div>
+            <div class="tags">
+              <span class="tag tag-shade">🌗 ${r.shade}</span>
+              ${r.moods.map(m => `<span class="tag tag-mood">✨ ${m}</span>`).join('')}
+              <span class="tag tag-css">CSS: ${r.css}</span>
+            </div>
+            <div class="values">
+              <div class="val-box"><div class="val">${r.hex}</div><div class="key">HEX</div></div>
+              <div class="val-box"><div class="val">rgb(${r.rgb.r},${r.rgb.g},${r.rgb.b})</div><div class="key">RGB</div></div>
+              <div class="val-box"><div class="val">hsl(${r.hsl.h},${r.hsl.s}%,${r.hsl.l}%)</div><div class="key">HSL</div></div>
+            </div>
+            <div class="closest">
+              <div class="closest-swatch" style="background:${r.closest.curated.hex}">
+                📚 Curated: <strong>${r.closest.curated.name}</strong><br>${r.closest.curated.hex} (dist: ${r.closest.curated.distance})
+              </div>
+              <div class="closest-swatch" style="background:${r.closest.css.hex}">
+                🌐 CSS: <strong>${r.closest.css.name}</strong><br>${r.closest.css.hex} (dist: ${r.closest.css.distance})
+              </div>
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        document.getElementById('result').innerHTML = `<p style="color:red;padding:20px">${e.message}</p>`;
+      }
+    };
+
+    nameColor();
+  </script>
+</body>
+</html>
